@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Support</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial;
+    background: #0b1622;
+    color: white;
+}
+
+.container {
+    width: 420px;
+    margin: 60px auto;
+    background: #111c2b;
+    padding: 30px;
+    border-radius: 10px;
+}
+
+input, select, textarea {
+    width: 100%;
+    padding: 10px;
+    margin: 10px 0;
+    border-radius: 6px;
+    border: none;
+    background: #1e2a3a;
+    color: white;
+}
+
+button {
+    width: 100%;
+    padding: 10px;
+    background: #2e6df6;
+    border: none;
+    border-radius: 6px;
+    color: white;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #1f55cc;
+}
+
+.hidden {
+    display: none;
+}
+
+.response-box {
+    margin-top: 20px;
+    padding: 15px;
+    background: #1e2a3a;
+    border-radius: 8px;
+    display: none;
+}
+
+.error {
+    color: #ff4d4d;
+    font-size: 14px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container" id="loginPage">
+    <h2>AI Support - Login</h2>
+    <input type="text" id="username" placeholder="Enter Email">
+    <input type="password" id="password" placeholder="Enter Password">
+    <p id="loginMessage" class="error"></p>
+    <button onclick="login()">Login</button>
+</div>
+
+<div class="container hidden" id="issuePage">
+    <h2>Describe Your Issue</h2>
+
+    <label>Category</label>
+    <select id="category">
+        <option>Hardware</option>
+        <option>Software</option>
+        <option>Network</option>
+        <option>Account</option>
+        <option>Security</option>
+        <option>Other</option>
+    </select>
+
+    <label>Priority</label>
+    <select id="priority">
+        <option>Low</option>
+        <option>Medium</option>
+        <option>High</option>
+    </select>
+
+    <input type="text" id="title" placeholder="Issue Title">
+    <textarea id="description" rows="4" placeholder="Describe your problem..."></textarea>
+
+    <button onclick="submitIssue()">Submit Issue</button>
+
+    <div class="response-box" id="responseBox"></div>
+</div>
+
+<script>
+
+function login() {
+
+    let email = document.getElementById("username").value.trim();
+    let password = document.getElementById("password").value.trim();
+    let message = document.getElementById("loginMessage");
+
+    // Basic email format check
+    let emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+    if (!emailPattern.test(email)) {
+        message.innerHTML = "Enter a valid email address.";
+        return;
+    }
+
+    // Email must contain at least 2 numbers
+    let numberCount = (email.match(/[0-9]/g) || []).length;
+    if (numberCount < 2) {
+        message.innerHTML = "Email must contain at least 2 numbers.";
+        return;
+    }
+
+    // Strong password validation
+    let passwordPattern = /^(?=.*[A-Z])(?=.*[0-9])(?=.*[\W_]).{8,}$/;
+
+    if (!passwordPattern.test(password)) {
+        message.innerHTML =
+        "Password must be 8+ characters with 1 Capital, 1 Number & 1 Special symbol.";
+        return;
+    }
+
+    // If all validations pass
+    message.innerHTML = "";
+    document.getElementById("loginPage").classList.add("hidden");
+    document.getElementById("issuePage").classList.remove("hidden");
+}
+
+function submitIssue() {
+
+    let category = document.getElementById("category").value;
+    let priority = document.getElementById("priority").value;
+    let title = document.getElementById("title").value;
+    let problem = document.getElementById("description").value.toLowerCase();
+
+    if(!title || !problem){
+        alert("Please fill all fields");
+        return;
+    }
+
+    let response = "";
+
+    if(category === "Hardware") {
+        if(problem.includes("not turning on") || problem.includes("power")) {
+            response = "🔧 Hardware Diagnosis:\n\n1. Check power cable.\n2. Try different socket.\n3. Reconnect battery.\n\nIf issue continues, visit service center.";
+        } else {
+            response = "🔧 Check cables and restart system.";
+        }
+    }
+
+    else if(category === "Software") {
+        response = "💻 Restart system.\nReinstall software.\nUpdate version.";
+    }
+
+    else if(category === "Network") {
+        response = "🌐 Restart router.\nCheck WiFi password.\nUpdate drivers.";
+    }
+
+    else if(category === "Account") {
+        response = "🔑 Use Forgot Password.\nClear browser cache.";
+    }
+
+    else if(category === "Security") {
+        response = "🛡 Change password immediately.\nEnable 2FA.";
+    }
+
+    else {
+        response = "📌 Contact technical team with full details.";
+    }
+
+    let box = document.getElementById("responseBox");
+    box.style.display = "block";
+    box.innerHTML = `
+        <h3>AI Support Response</h3>
+        <p><strong>Title:</strong> ${title}</p>
+        <p><strong>Category:</strong> ${category}</p>
+        <p><strong>Priority:</strong> ${priority}</p>
+        <hr>
+        <pre>${response}</pre>
+    `;
+}
+
+</script>
+
+</body>
+</html>
